@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZipAGitHub</title>
+<meta name="theme-color" content="#14112e">
+<meta name="description" content="Subí el contenido de un .zip a un repositorio de GitHub desde el celular.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZipAGitHub">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:dark;--bg:#14112e;--card:#1e1a42;--line:#332d66;--ink:#eeedf9;--soft:#a9a6cf;--cyan:#22d3ee;--lila:#a78bfa;--ok:#34d399;--mal:#fb7185}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;padding:12px 14px 40px}
+h2{font-size:17px;margin:0 0 10px;display:flex;gap:10px;align-items:center}
+h2 b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--cyan);color:#0b1020;font-size:14px;flex:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+button,.boton{font:inherit;font-weight:600;border:0;border-radius:12px;min-height:46px;padding:0 16px;cursor:pointer;background:#2d2862;color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.principal{background:var(--cyan);color:#0b1020;width:100%;font-size:17px;min-height:54px}
+input[type=text],input[type=password],input:not([type]){width:100%;font:inherit;font-size:16px;color:var(--ink);background:#13102b;border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+label.campo{display:block;margin-top:12px;font-size:14px;color:var(--soft)}
+label.campo input{margin-top:4px}
+.fila{display:flex;gap:8px;align-items:flex-end}
+.fila>:first-child{flex:1}
+.check{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--cyan);flex:none}
+.nota{font-size:13px;color:var(--soft);margin:6px 0 0}
+a{color:var(--cyan)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:12px;padding:8px 2px 0}
+header img{width:48px;height:48px;border-radius:12px}
+header h1{font-size:24px;line-height:1.1;margin:0}
+header p{margin:2px 0 0;color:var(--soft);font-size:14px}
+</style>
+<main>
+<header>
+  <img src="logo.svg" alt="">
+  <div><h1>ZipAGitHub</h1><p>Del .zip a tu repositorio, desde el celular</p></div>
+</header>
+
+<style>
+#zona{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:26px 14px;cursor:pointer;min-height:130px}
+#zona.lista{border-style:solid;border-color:var(--cyan);background:#16133a}
+#zona strong{font-size:17px}
+#zona span{color:var(--soft);font-size:14px;overflow-wrap:anywhere}
+#zip{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<section>
+  <h2><b>1</b>Elegí el archivo ZIP</h2>
+  <label id="zona" for="zip">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M10 6h1M11 8h1M10 10h1M11 12h1"/><rect x="9.5" y="14" width="3" height="4" rx="1"/></svg>
+    <strong id="zonaTitulo">Tocá para elegir un .zip</strong>
+    <span id="zonaDetalle">Desde Descargas, WhatsApp, Drive…</span>
+  </label>
+  <input type="file" id="zip" accept=".zip,application/zip,application/x-zip-compressed">
+  <button id="guardarLocal" hidden style="width:100%;margin-top:10px">Guardar los archivos en una carpeta del teléfono</button>
+</section>
+
+<style>
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.barra button{min-height:40px;padding:0 12px;font-size:14px}
+#cuenta{margin-left:auto;color:var(--soft);font-size:14px}
+#arbol{max-height:55vh;overflow:auto;border-top:1px solid var(--line);margin:0 -16px;padding:4px 8px 0}
+#arbol details>summary{list-style:none}
+#arbol details>summary::-webkit-details-marker{display:none}
+.it{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;border-radius:8px}
+.it input{width:22px;height:22px;accent-color:var(--cyan);flex:none;margin:0}
+.it .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .t{color:var(--soft);font-size:13px;flex:none}
+.it .fl{flex:none;width:14px;color:var(--soft);transition:transform .15s}
+details[open]>summary .fl{transform:rotate(90deg)}
+.hijos{padding-left:22px;border-left:1px solid var(--line);margin-left:16px}
+.vacio{color:var(--soft);font-size:15px;padding:6px 0 4px}
+</style>
+<section>
+  <h2><b>2</b>Marcá qué archivos subir</h2>
+  <div class="barra" id="barraArbol" hidden>
+    <button id="todo">Marcar todo</button><button id="nada">Desmarcar todo</button>
+    <span id="cuenta"></span>
+  </div>
+  <div id="arbol"><p class="vacio">Cuando elijas un zip, acá vas a ver sus archivos.</p></div>
+</section>
+
+<style>
+details.config>summary{cursor:pointer;color:var(--soft);font-size:15px;min-height:44px;display:flex;align-items:center;gap:8px}
+#estadoConfig{color:var(--ok)}
+progress{width:100%;height:8px;margin-top:14px;accent-color:var(--cyan)}
+#log{margin-top:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto;color:var(--soft)}
+#log .ok{color:var(--ok)}#log .mal{color:var(--mal)}
+#resultado{display:block;text-align:center;margin-top:12px;font-weight:600;padding:12px;border:1px solid var(--ok);border-radius:12px;color:var(--ok);text-decoration:none}
+</style>
+<section>
+  <h2><b>3</b>Subir a GitHub</h2>
+  <details class="config" id="config">
+    <summary>⚙ Configuración de GitHub <span id="estadoConfig"></span></summary>
+    <label class="campo">Token de GitHub
+      <input type="password" id="token" autocomplete="off" placeholder="github_pat_…">
+    </label>
+    <p class="nota">¿No tenés uno? <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Crealo acá</a> con el permiso <b>Contents: Read and write</b>.</p>
+    <label class="check"><input type="checkbox" id="recordar"> Recordar el token en este teléfono</label>
+    <div class="fila">
+      <label class="campo">Repositorio
+        <input id="repo" list="repos" placeholder="usuario/repositorio" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </label>
+      <button id="cargarRepos" style="flex:none">Mis repos</button>
+    </div>
+    <datalist id="repos"></datalist>
+    <label class="campo">Rama <small>(vacío = la principal)</small>
+      <input id="rama" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </label>
+    <label class="campo">Carpeta dentro del repo <small>(vacío = raíz)</small>
+      <input id="carpetaRepo" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ej: web/src">
+    </label>
+    <label class="check"><input type="checkbox" id="borrar"> Borrar del repo los archivos que no estén en el zip</label>
+  </details>
+  <label class="campo">Mensaje del commit
+    <input id="mensaje" placeholder="Actualización">
+  </label>
+  <button class="principal" id="subir" style="margin-top:16px" disabled>Subir a GitHub</button>
+  <progress id="progreso" value="0" max="1" hidden></progress>
+  <div id="log" aria-live="polite"></div>
+  <a id="resultado" hidden target="_blank" rel="noopener">Ver el commit en GitHub ↗</a>
+</section>
+<p class="nota" style="text-align:center;margin-top:18px">Tu token solo se guarda en este teléfono y se usa únicamente para hablar con GitHub.</p>
+</main>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
